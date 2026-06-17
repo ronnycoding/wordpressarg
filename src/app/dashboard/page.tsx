@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 
@@ -16,10 +17,16 @@ export default async function DashboardPage() {
         <LogoutButton />
       </header>
 
-      <section>
+      <section className="flex flex-col gap-3">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           You are authenticated. Protected content lives here.
         </p>
+        <Link
+          href="/dashboard/contacts"
+          className="text-sm font-medium text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
+        >
+          View contact submissions →
+        </Link>
       </section>
     </main>
   );

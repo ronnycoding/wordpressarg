@@ -15,3 +15,13 @@ export const credentialsSchema = z.object({
 });
 
 export type Credentials = z.infer<typeof credentialsSchema>;
+
+// Contact-form submission (issue #6). Lengths are bounded to avoid abuse;
+// React escapes output on render, so no HTML sanitization is needed here.
+export const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100),
+  email: z.string().trim().toLowerCase().email("Invalid email address").max(254),
+  message: z.string().trim().min(1, "Message is required").max(2000),
+});
+
+export type ContactInput = z.infer<typeof contactSchema>;
