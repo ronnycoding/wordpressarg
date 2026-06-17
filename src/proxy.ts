@@ -1,13 +1,13 @@
 /**
- * Edge middleware: protects authenticated routes (issue #4).
- * Verifies the session JWT (jose, edge-safe) and redirects unauthenticated
- * users to /login, preserving the intended destination in `?next=`.
+ * Edge proxy (Next.js 16 middleware convention): protects authenticated routes
+ * (issue #4). Verifies the session JWT (jose, edge-safe) and redirects
+ * unauthenticated users to /login, preserving the destination in `?next=`.
  */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = await verifySession(token);
 

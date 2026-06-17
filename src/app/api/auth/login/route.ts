@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword } from "@/lib/password";
+import { verifyPassword, DUMMY_PASSWORD_HASH } from "@/lib/password";
 import { credentialsSchema } from "@/lib/validation";
 import {
   SESSION_COOKIE,
@@ -8,10 +8,6 @@ import {
   signSession,
   sessionCookieOptions,
 } from "@/lib/session";
-
-// A valid-format bcrypt hash used to equalize response time when the email is
-// unknown, mitigating user-enumeration via timing.
-const DUMMY_HASH = "$2b$12$............................................................";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -33,7 +29,10 @@ export async function POST(request: Request) {
   const { email, password } = parsed.data;
 
   const user = await prisma.user.findUnique({ where: { email } });
-  const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  const ok = await verifyPassword(
+    password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+  );
 
   if (!user || !ok) {
     return NextResponse.json(

@@ -19,6 +19,13 @@ export const env = {
   },
   /** Secret used to sign JWT session tokens (consumed by auth in #4). */
   get JWT_SECRET(): string {
-    return required("JWT_SECRET");
+    const value = required("JWT_SECRET");
+    if (value.length < 32 || value === "change-me-to-a-long-random-secret") {
+      throw new Error(
+        "JWT_SECRET must be a strong random value of at least 32 characters. " +
+          "Generate one with: openssl rand -base64 32",
+      );
+    }
+    return value;
   },
 } as const;
