@@ -20,6 +20,12 @@ variable "tier" {
   default     = "db-f1-micro"
 }
 
+variable "edition" {
+  description = "Cloud SQL edition. ENTERPRISE supports shared-core tiers."
+  type        = string
+  default     = "ENTERPRISE"
+}
+
 variable "availability_type" {
   description = "ZONAL or REGIONAL (REGIONAL for HA)."
   type        = string

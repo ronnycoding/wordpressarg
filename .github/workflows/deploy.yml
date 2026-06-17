@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  PROJECT_ID: testing-form-499722
+  PROJECT_ID: test-form-499723
   REGION: us-central1
   APP: wordpressarg
   ENVIRONMENT: prod

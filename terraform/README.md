@@ -1,6 +1,6 @@
 # Infrastructure (Terraform + GitHub Actions)
 
-Production infra for **wordpressarg** on GCP project `testing-form-499722`:
+Production infra for **wordpressarg** on GCP project `test-form-499723`:
 
 - **Cloud Run** — the containerized Next.js 16 app (`wordpressarg-prod`)
 - **Cloud SQL (Postgres 17)** — the application database
@@ -22,12 +22,12 @@ ignores image drift on the Cloud Run service).
 ## One-time bootstrap
 
 These steps can't live in the repo — run them once. Replace nothing: the project
-id is already `testing-form-499722`.
+id is already `test-form-499723`.
 
 ### 1. Auth & enable foundational APIs
 
 ```bash
-gcloud config set project testing-form-499722
+gcloud config set project test-form-499723
 gcloud services enable \
   run.googleapis.com sqladmin.googleapis.com artifactregistry.googleapis.com \
   secretmanager.googleapis.com iam.googleapis.com compute.googleapis.com \
@@ -37,8 +37,8 @@ gcloud services enable \
 ### 2. Create the Terraform state bucket
 
 ```bash
-gsutil mb -p testing-form-499722 -l us-central1 gs://testing-form-499722-tf-state
-gsutil versioning set on gs://testing-form-499722-tf-state
+gsutil mb -p test-form-499723 -l us-central1 gs://test-form-499723-tf-state
+gsutil versioning set on gs://test-form-499723-tf-state
 ```
 
 ### 3. Create the deploy service account (used by GitHub Actions)
@@ -47,7 +47,7 @@ gsutil versioning set on gs://testing-form-499722-tf-state
 > `GCP_SA_KEY` repo secret. Treat it as a credential — rotate periodically.
 
 ```bash
-PROJECT=testing-form-499722
+PROJECT=test-form-499723
 SA=gha-deployer
 
 gcloud iam service-accounts create "$SA" \

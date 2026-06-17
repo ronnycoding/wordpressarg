@@ -6,7 +6,10 @@ resource "google_sql_database_instance" "this" {
   deletion_protection = var.deletion_protection
 
   settings {
-    tier              = var.tier
+    tier = var.tier
+    # ENTERPRISE supports shared-core tiers (db-f1-micro/db-g1-small); the newer
+    # ENTERPRISE_PLUS default rejects them.
+    edition           = var.edition
     availability_type = var.availability_type
     disk_autoresize   = true
     disk_size         = var.disk_size
