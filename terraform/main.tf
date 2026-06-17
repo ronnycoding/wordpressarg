@@ -13,11 +13,11 @@ locals {
 }
 
 resource "google_project_service" "enabled" {
-  for_each                    = toset(local.services)
-  project                     = var.project_id
-  service                     = each.value
-  disable_dependent_services  = false
-  disable_on_destroy          = false
+  for_each                   = toset(local.services)
+  project                    = var.project_id
+  service                    = each.value
+  disable_dependent_services = false
+  disable_on_destroy         = false
 }
 
 # --- Runtime identity for the Cloud Run service ------------------------------
@@ -49,13 +49,16 @@ module "secrets" {
   source     = "./modules/secrets"
   depends_on = [google_project_service.enabled]
 
-  region              = var.region
-  accessor_member     = "serviceAccount:${google_service_account.run.email}"
-  create_db_password  = true
-  secrets = {
+  accessor_member = "serviceAccount:${google_service_account.run.email}"
+  secret_ids = [
+    "${var.app_name}-jwt-secret",
+    "${var.app_name}-database-url",
+    "${var.app_name}-db-password",
+  ]
+  secret_values = {
     "${var.app_name}-jwt-secret"   = random_password.jwt.result
-    "${var.app_name}-database-url"  = local.database_url
-    "${var.app_name}-db-password"   = random_password.db.result
+    "${var.app_name}-database-url" = local.database_url
+    "${var.app_name}-db-password"  = random_password.db.result
   }
 }
 

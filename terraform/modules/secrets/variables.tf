@@ -1,5 +1,10 @@
-variable "secrets" {
-  description = "Map of secret_id => secret value to create in Secret Manager."
+variable "secret_ids" {
+  description = "Set of secret ids to create (non-sensitive; drives for_each)."
+  type        = set(string)
+}
+
+variable "secret_values" {
+  description = "Map of secret_id => secret value."
   type        = map(string)
   sensitive   = true
 }
@@ -7,16 +12,4 @@ variable "secrets" {
 variable "accessor_member" {
   description = "IAM member granted secretAccessor on the runtime secrets (e.g. serviceAccount:...)."
   type        = string
-}
-
-variable "region" {
-  description = "Region (kept for interface symmetry; auto replication is used)."
-  type        = string
-  default     = null
-}
-
-variable "create_db_password" {
-  description = "Unused flag retained for caller clarity."
-  type        = bool
-  default     = true
 }
