@@ -1,0 +1,24 @@
+# Local PostgreSQL for development and tests (epic #1, issue #3).
+# Start with: npm run db:up   |  Stop with: npm run db:down
+# Credentials here are for LOCAL DEV ONLY and must match DATABASE_URL in .env.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: wordpressarg-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wordpressarg
+      POSTGRES_PASSWORD: wordpressarg
+      POSTGRES_DB: wordpressarg
+    ports:
+      - "5432:5432"
+    volumes:
+      - wordpressarg_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wordpressarg -d wordpressarg"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  wordpressarg_pgdata:
