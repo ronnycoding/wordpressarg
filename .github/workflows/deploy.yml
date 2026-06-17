@@ -1,0 +1,97 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "terraform/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: test-form-499723
+  REGION: us-central1
+  APP: wordpressarg
+  ENVIRONMENT: prod
+  DB_NAME: wordpressarg
+  DB_USER: wordpressarg
+
+# Don't let two deploys race the same Cloud Run service / DB migration.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derived names
+        id: vars
+        run: |
+          echo "service=${APP}-${ENVIRONMENT}" >> "$GITHUB_OUTPUT"
+          echo "instance=${PROJECT_ID}:${REGION}:${APP}-${ENVIRONMENT}" >> "$GITHUB_OUTPUT"
+          echo "image=${REGION}-docker.pkg.dev/${PROJECT_ID}/${APP}/${APP}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      # Stored-credentials auth (also sets GOOGLE_APPLICATION_CREDENTIALS for
+      # the Cloud SQL Auth Proxy and gcloud).
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${REGION}-docker.pkg.dev --quiet
+
+      - name: Build and push image
+        run: |
+          docker build -t "${{ steps.vars.outputs.image }}" .
+          docker push "${{ steps.vars.outputs.image }}"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run database migrations (Cloud SQL Auth Proxy)
+        run: |
+          # Fetch the DB password from Secret Manager.
+          DB_PASS="$(gcloud secrets versions access latest --secret="${APP}-db-password")"
+
+          # Start the Cloud SQL Auth Proxy (TLS + IAM tunnel to the instance).
+          curl -fsSL -o cloud-sql-proxy \
+            https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.1/cloud-sql-proxy.linux.amd64
+          chmod +x cloud-sql-proxy
+          ./cloud-sql-proxy --port 5432 "${{ steps.vars.outputs.instance }}" &
+          PROXY_PID=$!
+
+          # Wait for the proxy to accept connections.
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/5432) >/dev/null 2>&1 && break
+            sleep 1
+          done
+
+          export DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}?schema=public"
+          npx prisma migrate deploy
+
+          kill $PROXY_PID || true
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "${{ steps.vars.outputs.service }}" \
+            --image "${{ steps.vars.outputs.image }}" \
+            --region "${REGION}" \
+            --quiet
+
+      - name: Show service URL
+        run: |
+          gcloud run services describe "${{ steps.vars.outputs.service }}" \
+            --region "${REGION}" --format='value(status.url)'

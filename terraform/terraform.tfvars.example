@@ -1,0 +1,24 @@
+# Copy to terraform.tfvars and adjust. terraform.tfvars is gitignored.
+# All values below are also the built-in defaults in variables.tf, so an empty
+# terraform.tfvars works too.
+
+project_id  = "test-form-499723"
+region      = "us-central1"
+environment = "prod"
+app_name    = "wordpressarg"
+
+# Cloud Run
+cloud_run_min_instances = 0
+cloud_run_max_instances = 4
+cloud_run_cpu           = "1"
+cloud_run_memory        = "512Mi"
+allow_unauthenticated   = true
+
+# Cloud SQL
+db_tier                = "db-f1-micro"
+db_version             = "POSTGRES_17"
+db_name                = "wordpressarg"
+db_user                = "wordpressarg"
+db_deletion_protection = true
+
+# container_image is intentionally omitted — the deploy workflow manages it.

@@ -1,0 +1,36 @@
+// Prisma schema for the JWT auth + contact-form app (epic #1).
+// Datasource URL is provided via prisma.config.ts (reads DATABASE_URL from .env).
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Application user. Authenticates with email + password (bcrypt hash).
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  contacts     Contact[]
+}
+
+/// A contact-form submission. Optionally linked to the authenticated user
+/// that created it (nullable to allow anonymous submissions).
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
