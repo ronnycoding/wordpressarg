@@ -18,6 +18,12 @@ COPY . .
 # `build` script runs `prisma generate && next build`; standalone output is
 # enabled via next.config.ts (output: "standalone").
 ENV NEXT_TELEMETRY_DISABLED=1
+# Placeholder values satisfy the fail-fast env validation in src/lib/env.ts
+# while Next collects page data during the build. These are confined to the
+# builder stage and never reach the runtime image — Cloud Run injects the real
+# DATABASE_URL / JWT_SECRET from Secret Manager.
+ENV DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public"
+ENV JWT_SECRET="docker-build-placeholder-secret-min-32-chars"
 RUN npm run build
 
 FROM node:22-alpine AS runner
