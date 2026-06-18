@@ -15,6 +15,9 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# `public/` is empty and untracked by git, so it's absent on a CI checkout;
+# ensure it exists so the runner stage's COPY of it doesn't fail.
+RUN mkdir -p public
 # `build` script runs `prisma generate && next build`; standalone output is
 # enabled via next.config.ts (output: "standalone").
 ENV NEXT_TELEMETRY_DISABLED=1
